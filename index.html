@@ -6,7 +6,22 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>SidelineTrust</title>
 <meta name="description" content="The trust layer for youth, club, collegiate, and pro sports. Real ratings from real athletes.">
+<!-- OG / Twitter Card -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="SidelineTrust — Rate Your Coach">
+<meta property="og:description" content="Real ratings from real athletes. Know your coach before you commit. The trust layer for youth, club, collegiate, and pro sports.">
+<meta property="og:image" content="https://sidelinetrust.com/og-image.png">
+<meta property="og:url" content="https://sidelinetrust.com">
+<meta property="og:site_name" content="SidelineTrust">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@SidelineTrust">
+<meta name="twitter:title" content="SidelineTrust — Rate Your Coach">
+<meta name="twitter:description" content="Real ratings from real athletes. The trust layer for sports.">
+<meta name="twitter:image" content="https://sidelinetrust.com/og-image.png">
+<link rel="canonical" href="https://sidelinetrust.com">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SidelineTrust","description":"Coach rating platform for youth, club, collegiate, and pro sports","url":"https://sidelinetrust.com","applicationCategory":"SportsApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="dns-prefetch" href="https://fonts.gstatic.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500;700&display=swap">
 <style>
 /* ── TOKENS ─────────────────────────────────────────────────────── */
@@ -266,33 +281,185 @@ select.form-input { cursor: pointer; }
 
 /* ── RESPONSIVE ─────────────────────────────────────────────────── */
 @media (max-width: 600px) {
-  .modal { padding: 24px 18px; }
+  /* Bottom sheet modals */
+  .modal { padding: 24px 18px 32px; border-radius: 24px 24px 0 0; position: fixed; bottom: 0; left: 0; right: 0; top: auto; max-height: 92dvh; margin: 0; transform: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .overlay { align-items: flex-end; }
+  /* Modal drag handle */
+  .modal::before { content: ''; display: block; width: 36px; height: 4px; background: var(--border2); border-radius: 4px; margin: 0 auto 20px; }
+  /* Layout */
   .stats-row { grid-template-columns: 1fr 1fr; }
   .price-grid { grid-template-columns: 1fr; }
   .profile-name { font-size: 26px; }
-  .hero h1 { font-size: 36px; }
+  .hero h1 { font-size: 34px; line-height: 1.15; }
+  #coach-grid { grid-template-columns: 1fr; gap: 12px; }
+  .hof-grid { grid-template-columns: 1fr !important; }
+  .hof-left { text-align: center; }
+  /* Nav */
+  .bottom-nav { display: flex !important; }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  .nav-links .btn { display: none !important; }
+  /* Hero */
+  #hero { padding-block: 40px 28px; }
+  .hero-sub { font-size: 15px; line-height: 1.6; }
+  /* Search */
+  #search-input { font-size: 16px; } /* prevents iOS zoom on focus */
+  /* Filters */
+  .chip { min-height: 40px; padding: 8px 14px; font-size: 12px; }
+  .filter-row { gap: 6px; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  /* Cards */
+  .coach-card { padding: 16px; }
+  .card-name { font-size: 17px; }
+  /* Profile */
+  .profile-header { flex-direction: column; gap: 12px; }
+  /* Buttons — bigger tap targets */
+  .share-btn { min-height: 44px; padding: 10px 14px; }
+  .btn { min-height: 44px; }
+  /* Scorecard share buttons */
+  #share-buttons { flex-direction: column; gap: 10px; }
+  #share-buttons button { width: 100%; justify-content: center; }
 }
 @media (max-width: 400px) {
   .stats-row { grid-template-columns: 1fr; }
 }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ── SKIP LINK ──────────────────────────────────────────────────── */
+.skip-link {
+  position: absolute; top: -100px; left: 16px; z-index: 9999;
+  background: var(--accent); color: #000; padding: 10px 18px;
+  border-radius: 8px; font-weight: 700; font-size: 14px;
+  transition: top .2s;
+}
+.skip-link:focus { top: 70px; }
+
+/* ── GLOBAL FOCUS RING ──────────────────────────────────────────── */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── NAV ACTIVE STATE ───────────────────────────────────────────── */
+.nav-btn.active { color: var(--fg); background: rgba(248,241,241,.06); }
+
+/* ── MOBILE BOTTOM NAV ──────────────────────────────────────────── */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(2,8,23,.96); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  justify-content: space-around; align-items: center;
+  height: 70px;
+}
+.bottom-nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: none; border: none; color: var(--muted);
+  font-size: 10px; font-weight: 600; padding: 8px 16px;
+  transition: color .2s; min-height: 48px; min-width: 60px; justify-content: center;
+}
+.bottom-nav-btn.active, .bottom-nav-btn:hover { color: var(--accent); }
+.bottom-nav-btn svg { width: 22px; height: 22px; }
+
+/* ── SHARE BUTTON ───────────────────────────────────────────────── */
+.share-btn {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  color: var(--muted); font-size: 12px; padding: 6px 10px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+  min-height: 36px; white-space: nowrap;
+}
+.share-btn:hover { border-color: var(--accent); color: var(--accent); }
+.share-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ── SHARE PLATFORM BUTTONS ─────────────────────────────────────── */
+.share-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.share-platform {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--dim);
+  cursor: pointer; transition: all .15s; min-height: 40px;
+}
+.share-platform:hover { opacity: .85; transform: translateY(-1px); }
+.share-platform.sp-x { background: #000; border-color: #333; color: #fff; }
+.share-platform.sp-fb { background: #1877f2; border-color: #1877f2; color: #fff; }
+.share-platform.sp-wa { background: #25d366; border-color: #25d366; color: #fff; }
+.share-platform.sp-copy { background: var(--surface); border-color: var(--border2); color: var(--dim); }
+
+/* ── CLAIM NUDGE ────────────────────────────────────────────────── */
+.claim-nudge {
+  font-size: 12px; color: var(--muted); margin-top: 8px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.claim-nudge button { background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
+
+/* ── METHODOLOGY SECTION ────────────────────────────────────────── */
+#methodology {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 32px 36px; margin-bottom: 40px;
+}
+#methodology .meth-title { font-size: 14px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; }
+.meth-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media (max-width: 600px) { .meth-steps { grid-template-columns: 1fr; gap: 16px; } #methodology { padding: 24px 20px; } }
+.meth-step { display: flex; gap: 12px; align-items: flex-start; }
+.meth-step-num { font-family: 'DM Mono', monospace; font-size: 24px; font-weight: 700; color: var(--accent); line-height: 1; flex-shrink: 0; min-width: 28px; }
+.meth-step-body strong { font-size: 14px; font-weight: 700; color: var(--fg); display: block; margin-bottom: 4px; }
+.meth-step-body p { font-size: 13px; color: var(--sub); line-height: 1.5; }
+
+/* ── TOAST ──────────────────────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 20px;
+  font-size: 14px; font-weight: 600; color: var(--fg);
+  z-index: 999; opacity: 0; transition: opacity .25s, transform .25s;
+  pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
+<a class="skip-link" href="#coach-grid">Skip to coaches</a>
+
 <!-- NAV -->
-<nav id="nav" class="gutter">
+<nav id="nav" class="gutter" role="navigation" aria-label="Main navigation">
   <div class="inner wrap">
-    <div class="logo"><span>Sideline</span>Trust</div>
+    <div class="logo" aria-label="SidelineTrust home"><span>Sideline</span>Trust</div>
     <div class="nav-links">
-      <button class="nav-btn" onclick="showView('home')">Search</button>
-      <button class="nav-btn" onclick="showView('pricing')">For Coaches</button>
+      <button class="nav-btn active" id="nav-search" onclick="showView('home')" aria-current="page">Search</button>
+      <button class="nav-btn" id="nav-perks" onclick="showView('perks')">🎁 Perks</button>
+      <button class="nav-btn" id="nav-coaches" onclick="showView('pricing')">For Coaches</button>
+      <button class="btn btn-ghost btn-sm" onclick="openModal('add-coach-modal')">+ Rate a Coach</button>
       <button class="btn btn-primary btn-sm" onclick="openModal('claim-modal')">Claim Profile</button>
     </div>
   </div>
 </nav>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <button class="bottom-nav-btn active" id="bnav-search" onclick="showView('home')" aria-label="Search coaches">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Search
+  </button>
+  <button class="bottom-nav-btn" id="bnav-perks" onclick="showView('perks')" aria-label="Athlete perks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v10H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+    Perks
+  </button>
+  <button class="bottom-nav-btn" id="bnav-rate" onclick="openModal('add-coach-modal')" aria-label="Rate a coach">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    Rate
+  </button>
+  <button class="bottom-nav-btn" id="bnav-coaches" onclick="showView('pricing')" aria-label="For coaches">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Coaches
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite"></div>
 
 <!-- ═══════════════════════════════════════════════════════════════
      HOME VIEW
@@ -312,8 +479,36 @@ select.form-input { cursor: pointer; }
   </section>
 
   <div class="wrap gutter" style="padding-bottom:80px">
+    <!-- HOW IT WORKS / METHODOLOGY -->
+    <section id="methodology" aria-label="How ratings work">
+      <div class="meth-title">How Ratings Work</div>
+      <div class="meth-steps">
+        <div class="meth-step">
+          <div class="meth-step-num">01</div>
+          <div class="meth-step-body">
+            <strong>Athletes Rate</strong>
+            <p>Verified athletes and families submit ratings across 4 dimensions: Tactical IQ, Team Culture, Player Development, and Communication Transparency.</p>
+          </div>
+        </div>
+        <div class="meth-step">
+          <div class="meth-step-num">02</div>
+          <div class="meth-step-body">
+            <strong>Data Verified</strong>
+            <p>Our integrity engine filters duplicate submissions and uses device fingerprinting to prevent review manipulation. Win/loss records are auto-scraped from MaxPreps, NCAA, and other public sources weekly.</p>
+          </div>
+        </div>
+        <div class="meth-step">
+          <div class="meth-step-num">03</div>
+          <div class="meth-step-body">
+            <strong>60/40 Blend Published</strong>
+            <p>Final ratings blend 60% community reviews with 40% verified public data. This prevents gaming while keeping athlete voices at the center.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <p id="results-meta"></p>
-    <div id="coach-grid"></div>
+    <div id="coach-grid" tabindex="-1"></div>
     <div id="empty-state" class="hidden" style="text-align:center;padding:80px 0;color:var(--muted)">
       <div style="font-size:48px;margin-bottom:16px">🔍</div>
       <p style="font-size:18px;font-weight:700;color:var(--dim)">No coaches found</p>
@@ -432,6 +627,13 @@ select.form-input { cursor: pointer; }
             <p style="font-size:12px;color:var(--sub);line-height:1.6;margin:0"><strong style="color:#f0c850">How we use these rules:</strong> Each of SidelineTrust's four rating dimensions — Tactical IQ, Team Culture, Player Development, and Communication Transparency — maps directly to one or more of The Miller Rules. When you rate a coach, you're measuring them against the standard that Coach Miller set.</p>
           </div>
         </div>
+        <!-- Share HOF -->
+        <div style="margin-top:28px;display:flex;justify-content:center">
+          <button class="share-btn" onclick="shareHOF()" style="font-size:14px;padding:10px 18px;min-height:44px" aria-label="Share the Hall of Fame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share Miller's Story
+          </button>
+        </div>
 
       </div>
     </div>
@@ -456,6 +658,17 @@ select.form-input { cursor: pointer; }
         <button class="btn btn-primary" onclick="openModal('add-coach-modal')">Add a Coach</button>
         <button class="btn btn-ghost" onclick="showView('pricing')">Claim Profile →</button>
       </div>
+      <div style="margin-top:32px;padding-top:28px;border-top:1px solid var(--border);display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted)">
+        <a href="mailto:hello@sidelinetrust.com" style="color:var(--muted);display:flex;align-items:center;gap:5px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          hello@sidelinetrust.com
+        </a>
+        <span style="color:var(--border)">|</span>
+        <button onclick="showView('perks')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0">🎁 Athlete Perks</button>
+        <span style="color:var(--border)">|</span>
+        <button onclick="openModal('partner-modal')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0">Partner with us</button>
+      </div>
+      <p style="margin-top:16px;font-size:12px;color:var(--border2)">© 2026 SidelineTrust. All rights reserved.</p>
     </div>
   </section>
 </div>
@@ -474,7 +687,13 @@ select.form-input { cursor: pointer; }
           <div class="profile-name" id="pf-name"></div>
           <div class="profile-team" id="pf-team"></div>
         </div>
-        <button class="btn btn-primary" onclick="openModal('review-modal')">Write a Review</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-primary" onclick="openModal('review-modal')">Write a Review</button>
+          <button class="share-btn" onclick="shareCoach(currentCoach&&currentCoach.id)" aria-label="Share this coach's profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+        </div>
       </div>
       <div class="stats-row">
         <div class="stat-tile">
@@ -570,13 +789,50 @@ select.form-input { cursor: pointer; }
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════
+     PERKS VIEW
+════════════════════════════════════════════════════════════════════ -->
+<div id="view-perks" class="hidden">
+  <div class="wrap-sm gutter" style="padding-block:80px;text-align:center">
+    <!-- Coming soon badge -->
+    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);color:#a5b4fc;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:6px 16px;border-radius:99px;margin-bottom:32px">
+      <span style="width:7px;height:7px;background:#6366f1;border-radius:50%;display:inline-block;animation:pulse 1.6s infinite"></span>
+      Coming Soon
+    </div>
+
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(32px,6vw,54px);font-weight:900;line-height:1.1;margin-bottom:20px">Exclusive perks for<br>verified athletes.</h1>
+    <p style="color:var(--sub);font-size:17px;line-height:1.7;max-width:480px;margin:0 auto 48px">We're building a perks marketplace — gear discounts, nutrition deals, recovery brands, and restaurant offers — exclusively for <strong style="color:var(--fg)">SidelineTrust Plus subscribers</strong> and <strong style="color:var(--fg)">claimed coaches</strong>.</p>
+
+    <!-- Teaser category pills -->
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:56px">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--dim)">⚙️ Gear & Equipment</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--dim)">🍔 Food & Nutrition</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--dim)">💆 Recovery</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--dim)">📱 Training Apps</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--dim)">🍕 Restaurant Deals</div>
+    </div>
+
+    <!-- Divider -->
+    <div style="border-top:1px solid var(--border);margin-bottom:56px"></div>
+
+    <!-- Brand partner CTA -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 32px">
+      <div style="font-size:36px;margin-bottom:16px">🤝</div>
+      <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;margin-bottom:10px">Is your brand for athletes?</div>
+      <p style="color:var(--sub);font-size:15px;line-height:1.7;max-width:420px;margin:0 auto 28px">Get in front of verified youth, club, collegiate, and pro athletes. Submit your interest and we'll be in touch.</p>
+      <button class="btn btn-primary" style="font-size:15px;padding:12px 28px" onclick="openModal('partner-modal')">List Your Brand or Business →</button>
+      <p style="margin-top:16px;font-size:13px;color:var(--muted)">Or email us directly: <a href="mailto:hello@sidelinetrust.com" style="color:var(--accent)">hello@sidelinetrust.com</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
      MODALS
 ════════════════════════════════════════════════════════════════════ -->
 
 <!-- REVIEW MODAL -->
-<div id="review-modal" class="overlay hidden" onclick="overlayClose(event,'review-modal')">
+<div id="review-modal" class="overlay hidden" onclick="overlayClose(event,'review-modal')" role="dialog" aria-modal="true" aria-labelledby="rev-modal-title">
   <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModal('review-modal')">✕</button>
+    <button class="modal-close" onclick="closeModal('review-modal')" aria-label="Close review modal">✕</button>
     <div id="review-step-1">
       <div class="eyebrow">Write a Review</div>
       <h2 id="rev-coach-name"></h2>
@@ -614,23 +870,60 @@ select.form-input { cursor: pointer; }
       <div id="scorecard-preview" style="border-radius:14px;overflow:hidden;margin-bottom:24px;border:1px solid var(--border)"></div>
       <div class="block" style="margin-bottom:0">
         <div class="block-title">📲 Share the Scorecard</div>
-        <p style="font-size:12px;color:var(--sub);margin-bottom:16px">Download your scorecard image, then post it to your story or feed. For X and Facebook, we open a pre-filled share window.</p>
-        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px" onclick="downloadScorecard()">⬇ Download Scorecard Image</button>
+        <p style="font-size:12px;color:var(--sub);margin-bottom:16px">Download your scorecard image to share on Instagram, Snapchat or TikTok. Use the platform buttons below to share directly.</p>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:12px" onclick="shareNative()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share Scorecard
+        </button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="downloadScorecard()"><span style="font-size:22px">📸</span><span style="font-size:12px">Instagram</span><span style="font-size:10px;color:var(--muted)">Download → Post</span></button>
-          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="downloadScorecard()"><span style="font-size:22px">👻</span><span style="font-size:12px">Snapchat</span><span style="font-size:10px;color:var(--muted)">Download → Snap</span></button>
-          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="shareX()"><span style="font-size:22px">𝕏</span><span style="font-size:12px">X (Twitter)</span><span style="font-size:10px;color:var(--muted)">Opens share window</span></button>
-          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="shareFB()"><span style="font-size:22px">📘</span><span style="font-size:12px">Facebook</span><span style="font-size:10px;color:var(--muted)">Opens share window</span></button>
+          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="downloadScorecard()"><span style="font-size:22px">📸</span><span style="font-size:12px">Instagram / TikTok</span><span style="font-size:10px;color:var(--muted)">Download → Post</span></button>
+          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="shareX()"><span style="font-size:22px">𝕏</span><span style="font-size:12px">X (Twitter)</span><span style="font-size:10px;color:var(--muted)">Pre-filled tweet</span></button>
+          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="shareWA()"><span style="font-size:22px">💬</span><span style="font-size:12px">WhatsApp</span><span style="font-size:10px;color:var(--muted)">Send to friends</span></button>
+          <button class="btn btn-ghost" style="justify-content:center;flex-direction:column;gap:4px;padding:14px" onclick="copyShareLink()"><span style="font-size:22px">🔗</span><span style="font-size:12px">Copy Link</span><span style="font-size:10px;color:var(--muted)">Paste anywhere</span></button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
+<!-- PARTNER INTEREST MODAL -->
+<div id="partner-modal" class="overlay hidden" onclick="overlayClose(event,'partner-modal')" role="dialog" aria-modal="true" aria-label="Partner interest form">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('partner-modal')" aria-label="Close">✕</button>
+    <div class="eyebrow">Athlete Perks</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;margin-bottom:4px">List Your Brand</h2>
+    <p class="modal-sub" style="margin-bottom:24px">Tell us about your business and we'll reach out about getting listed on SidelineTrust Perks.</p>
+    <label class="form-label">Business / Brand Name *</label>
+    <input id="partner-brand" class="form-input" type="text" placeholder="e.g. Eastbay, Chipotle, NormaTec">
+    <label class="form-label">Your Name *</label>
+    <input id="partner-name" class="form-input" type="text" placeholder="First and last name">
+    <label class="form-label">Work Email *</label>
+    <input id="partner-email" class="form-input" type="email" placeholder="you@yourbrand.com">
+    <label class="form-label">Category *</label>
+    <select id="partner-category" class="form-input">
+      <option value="">Select a category…</option>
+      <option>Gear & Equipment</option>
+      <option>Food & Nutrition</option>
+      <option>Recovery</option>
+      <option>Training Apps & Tech</option>
+      <option>Restaurant / Food Service</option>
+      <option>Apparel & Footwear</option>
+      <option>Mental Performance & Wellness</option>
+      <option>Other</option>
+    </select>
+    <label class="form-label">What perk or offer do you have in mind?</label>
+    <textarea id="partner-offer" class="form-input" rows="3" placeholder="e.g. 20% off for verified athletes, free sample, BOGO deal…" maxlength="400"></textarea>
+    <label class="form-label">Anything else?</label>
+    <textarea id="partner-notes" class="form-input" rows="2" placeholder="Budget range, athlete demographic, launch timeline…" maxlength="400"></textarea>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px;margin-top:8px" onclick="submitPartner()">Submit Interest →</button>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">We'll respond within 2 business days at <strong style="color:var(--dim)">hello@sidelinetrust.com</strong></p>
+  </div>
+</div>
+
 <!-- STORY MODAL (Adult coach story) -->
-<div id="story-modal" class="overlay hidden" onclick="overlayClose(event,'story-modal')">
+<div id="story-modal" class="overlay hidden" onclick="overlayClose(event,'story-modal')" role="dialog" aria-modal="true" aria-label="Share your coach story">
   <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModal('story-modal')">✕</button>
+    <button class="modal-close" onclick="closeModal('story-modal')" aria-label="Close story modal">✕</button>
     <div class="eyebrow">Coach Stories</div>
     <h2>Share Your Memory</h2>
     <p class="modal-sub">For adults reflecting on coaches who shaped their lives — good or bad. Stories help show what real coaching leadership looks like.</p>
@@ -658,9 +951,9 @@ select.form-input { cursor: pointer; }
 </div>
 
 <!-- ADD COACH MODAL -->
-<div id="add-coach-modal" class="overlay hidden" onclick="overlayClose(event,'add-coach-modal')">
+<div id="add-coach-modal" class="overlay hidden" onclick="overlayClose(event,'add-coach-modal')" role="dialog" aria-modal="true" aria-label="Add a coach">
   <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModal('add-coach-modal')">✕</button>
+    <button class="modal-close" onclick="closeModal('add-coach-modal')" aria-label="Close add coach modal">✕</button>
     <div class="eyebrow">Add a Coach</div>
     <h2>Create a New Profile</h2>
     <p class="modal-sub">Can't find the coach you're looking for? Add them here. We'll verify the school and create their profile.</p>
@@ -691,9 +984,9 @@ select.form-input { cursor: pointer; }
 </div>
 
 <!-- CLAIM MODAL -->
-<div id="claim-modal" class="overlay hidden" onclick="overlayClose(event,'claim-modal')">
+<div id="claim-modal" class="overlay hidden" onclick="overlayClose(event,'claim-modal')" role="dialog" aria-modal="true" aria-label="Claim your profile">
   <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModal('claim-modal')">✕</button>
+    <button class="modal-close" onclick="closeModal('claim-modal')" aria-label="Close claim modal">✕</button>
     <div class="eyebrow">Claim Your Profile</div>
     <h2>Verify Your Identity</h2>
     <p class="modal-sub">We use a two-step verification to ensure only the real coach can claim a profile. This protects your reputation and the platform's integrity.</p>
@@ -811,6 +1104,76 @@ let COACHES = [
     scrapedRating: 4.1, scrapedSource:'SportsReference', lastScraped:'2026-11-29',
     stories:[],
   },
+  { id:7, name:'Coach Tony Reeves', team:'Lincoln High School Football', school:'Lincoln High School', sport:'Football', level:'Public School', isClaimed:true, isVerified:true,
+    reviews:88, overallRating:4.6, wins:187, losses:54,
+    ratings:{tacticalIQ:4.7,teamCulture:4.8,playerDevelopment:4.5,communicationTransparency:4.4},
+    bio:'22-year head coach. 5× district champion. Sends 8–12 players to college programs annually.',
+    scrapedRating: 4.5, scrapedSource:'MaxPreps', lastScraped:'2026-12-01',
+    stories:[{author:'Darnell W., Class of 2018',year:'2014–2018',body:'Coach Reeves made it clear from day one: football is a vehicle, not the destination. He stayed after practice twice a week to help guys with college essays. That\'s a coach.'}],
+  },
+  { id:8, name:'Coach Alicia Mendez', team:'Southside Lacrosse Club', school:'Southside LC', sport:'Lacrosse', level:'Club', isClaimed:false, isVerified:false,
+    reviews:19, overallRating:3.7, wins:44, losses:31,
+    ratings:{tacticalIQ:3.9,teamCulture:3.6,playerDevelopment:3.8,communicationTransparency:3.5},
+    bio:'Played D1 at Virginia. Building one of the top club programs on the East Coast.',
+    scrapedRating: 3.6, scrapedSource:'US Lacrosse', lastScraped:'2026-11-27',
+    stories:[],
+  },
+  { id:9, name:'Coach Brian Kolawole', team:'Hartfield Academy Baseball', school:'Hartfield Academy', sport:'Baseball', level:'Private School', isClaimed:true, isVerified:true,
+    reviews:41, overallRating:4.4, wins:134, losses:47,
+    ratings:{tacticalIQ:4.5,teamCulture:4.3,playerDevelopment:4.6,communicationTransparency:4.2},
+    bio:'Former AAA pitcher. Runs one of the highest MLB-draft-producing programs at the prep level.',
+    scrapedRating: 4.3, scrapedSource:'MaxPreps', lastScraped:'2026-12-02',
+    stories:[{author:'Jake T., Drafted 2023',year:'2017–2021',body:'Kolawole corrected a mechanical flaw in my delivery that two previous coaches missed. That adjustment got me drafted. I owe him everything.'}],
+  },
+  { id:10, name:'Coach Dana Whitfield', team:'Crestview HS Wrestling', school:'Crestview High School', sport:'Wrestling', level:'Public School', isClaimed:false, isVerified:false,
+    reviews:27, overallRating:1.7, wins:52, losses:88,
+    ratings:{tacticalIQ:2.0,teamCulture:1.4,playerDevelopment:1.8,communicationTransparency:1.6},
+    bio:'10-year high school wrestling coach.',
+    scrapedRating: 1.9, scrapedSource:'MaxPreps', lastScraped:'2026-11-30',
+    stories:[{author:'Anonymous',year:'2021–2022',body:'The weight-cutting culture here is dangerous and Coach Whitfield encourages it. Athletes deserve to know this before they sign up. I\'m speaking out so the next kid doesn\'t go through what I did.'}],
+  },
+  { id:11, name:'Coach Renée Osei', team:'Parkwood Tennis Academy', school:'Parkwood Tennis', sport:'Tennis', level:'Club', isClaimed:true, isVerified:true,
+    reviews:33, overallRating:4.9, wins:0, losses:0,
+    ratings:{tacticalIQ:4.9,teamCulture:4.9,playerDevelopment:5.0,communicationTransparency:4.8},
+    bio:'ITF-certified. 6 juniors ranked nationally. Specializes in mental performance and high-pressure match play.',
+    scrapedRating: null, scrapedSource:null, lastScraped:null,
+    stories:[{author:'Avery L., ITF Junior',year:'2022–present',body:'Coach Osei is different. She spent as much time on mental toughness as groundstrokes. I went from ranked #180 nationally to #34 in 18 months.'}],
+  },
+  { id:12, name:'Coach Sam Fitzgerald', team:'Tri-County Swim Club', school:'Tri-County Aquatics', sport:'Swimming', level:'Club', isClaimed:false, isVerified:false,
+    reviews:52, overallRating:2.6, wins:0, losses:0,
+    ratings:{tacticalIQ:2.8,teamCulture:2.3,playerDevelopment:2.7,communicationTransparency:2.5},
+    bio:'USA Swimming certified. Club program serving ages 8–18.',
+    scrapedRating: null, scrapedSource:null, lastScraped:null,
+    stories:[{author:'Parent of athlete',year:'2023',body:'We left after one season. The favoritism was real, the communication was non-existent, and when we raised concerns we were frozen out. This platform is exactly what club sports needs.'}],
+  },
+  { id:13, name:'Coach Imani Brooks', team:'Regis University Women\'s Soccer', school:'Regis University', sport:'Soccer', level:'College', isClaimed:true, isVerified:true,
+    reviews:76, overallRating:4.3, wins:98, losses:41,
+    ratings:{tacticalIQ:4.4,teamCulture:4.5,playerDevelopment:4.2,communicationTransparency:4.1},
+    bio:'NCAA D2 head coach. 3× conference champions. 12 players signed to professional contracts.',
+    scrapedRating: 4.2, scrapedSource:'NCAA Coach Database', lastScraped:'2026-12-01',
+    stories:[{author:'Cassie M., Class of 2024',year:'2020–2024',body:'Coach Brooks runs the most professional college program I could have imagined. The systems, the film sessions, the accountability — it prepared me for a pro career in a way I didn\'t expect at the D2 level.'}],
+  },
+  { id:14, name:'Coach Victor Huang', team:'Northshore Prep Volleyball', school:'Northshore Prep', sport:'Volleyball', level:'Private School', isClaimed:false, isVerified:false,
+    reviews:11, overallRating:3.9, wins:71, losses:28,
+    ratings:{tacticalIQ:4.1,teamCulture:3.8,playerDevelopment:3.9,communicationTransparency:3.8},
+    bio:'Former D1 setter. Building a strong prep program with a college-placement focus.',
+    scrapedRating: 3.8, scrapedSource:'MaxPreps', lastScraped:'2026-11-26',
+    stories:[],
+  },
+  { id:15, name:'Coach Angela Torres', team:'Desert Storm Track Club', school:'Desert Storm TC', sport:'Track & Field', level:'Club', isClaimed:true, isVerified:true,
+    reviews:44, overallRating:4.7, wins:0, losses:0,
+    ratings:{tacticalIQ:4.8,teamCulture:4.7,playerDevelopment:4.8,communicationTransparency:4.6},
+    bio:'USATF Level 2 certified. Specializes in distance events. 3 athletes currently competing at the collegiate level.',
+    scrapedRating: null, scrapedSource:null, lastScraped:null,
+    stories:[{author:'Marco R., NCAA Cross Country',year:'2019–2023',body:'I ran a 4:12 mile my freshman year. By senior year, 3:58. Coach Torres rebuilt my entire training block from the ground up. She works harder than any athlete on the team — that sets the tone.'}],
+  },
+  { id:16, name:'Coach Phil Drummond', team:'Eastport HS Basketball', school:'Eastport High School', sport:'Basketball', level:'Public School', isClaimed:false, isVerified:false,
+    reviews:39, overallRating:2.3, wins:67, losses:103,
+    ratings:{tacticalIQ:2.5,teamCulture:2.0,playerDevelopment:2.4,communicationTransparency:2.4},
+    bio:'15-year head coach at Eastport.',
+    scrapedRating: 2.2, scrapedSource:'MaxPreps', lastScraped:'2026-12-02',
+    stories:[{author:'Former player',year:'2020–2022',body:'Talent walked in the door every year and walked out broken. The system was about him, not us. Athletes deserve better information before committing to a program.'}],
+  },
 ];
 
 // Global stories pool (not coach-specific)
@@ -899,10 +1262,86 @@ function sportEmoji(s) { return SPORT_EMOJI[s] || '🏅'; }
 
 // ── VIEW ROUTER ──────────────────────────────────────────────────
 function showView(name) {
-  ['home','profile','pricing'].forEach(v => {
+  ['home','profile','pricing','perks'].forEach(v => {
     document.getElementById('view-'+v).classList.toggle('hidden', v !== name);
   });
+  // Desktop nav active state
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navMap = { home: 'nav-search', pricing: 'nav-coaches', perks: 'nav-perks' };
+  if (navMap[name]) { const el = document.getElementById(navMap[name]); if(el) el.classList.add('active'); }
+  // Mobile bottom nav active state
+  document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
+  const bnavMap = { home: 'bnav-search', pricing: 'bnav-coaches', perks: 'bnav-perks' };
+  if (bnavMap[name]) { const el = document.getElementById(bnavMap[name]); if(el) el.classList.add('active'); }
+  // perks view is coming soon — no grid to render
   window.scrollTo(0,0);
+}
+
+// ── PERKS DATA & RENDER ──────────────────────────────────────────
+const PERKS = [
+  { id:1, category:'gear', brand:'Eastbay Pro', logo:'🏃', title:'20% off all footwear', desc:'Verified athletes get 20% off any shoe purchase. Apply at checkout with code SIDELINE20.', cta:'Get Deal', ctaUrl:'#', tag:'Popular', tagColor:'#38bdf8', expires:'Dec 31, 2026' },
+  { id:2, category:'food', brand:'Gainful Nutrition', logo:'💪', title:'Free personalized protein', desc:'First bag free when you complete your profile. Customized to your sport and goals.', cta:'Claim Free Bag', ctaUrl:'#', tag:'Free', tagColor:'#22c55e', expires:'Limited time' },
+  { id:3, category:'recovery', brand:'NormaTec', logo:'🦵', title:'$150 off recovery boots', desc:'NormaTec Go recovery boots, used by pro athletes. Exclusive discount for SidelineTrust members.', cta:'Shop Now', ctaUrl:'#', tag:'$150 Off', tagColor:'#6366f1', expires:'Jan 15, 2027' },
+  { id:4, category:'training', brand:'Hudl Premium', logo:'🎥', title:'3 months free film analysis', desc:'Upload your game film and get AI-powered breakdown. Free premium tier for verified athletes.', cta:'Activate Free Trial', ctaUrl:'#', tag:'Free Trial', tagColor:'#22c55e', expires:'Ongoing' },
+  { id:5, category:'food', brand:'Chipotle', logo:'🌯', title:'BOGO burrito for athletes', desc:'Show your SidelineTrust verified badge at any Chipotle for a buy-one-get-one burrito. Local chains included.', cta:'Get Code', ctaUrl:'#', tag:'BOGO', tagColor:'#f59e0b', expires:'Weekly offer' },
+  { id:6, category:'gear', brand:'Rawlings', logo:'⚾', title:'15% off batting gear', desc:'Rawlings batting gloves, helmets, and bats. 15% off your next order at rawlings.com.', cta:'Shop Rawlings', ctaUrl:'#', tag:'15% Off', tagColor:'#38bdf8', expires:'Dec 31, 2026' },
+  { id:7, category:'recovery', brand:'Hyperice', logo:'🧊', title:'Free Venom Go muscle wrap', desc:'Valued at $129. Hyperice heat + vibration muscle wrap, free with any $200+ purchase.', cta:'Claim Offer', ctaUrl:'#', tag:'Free Gift', tagColor:'#22c55e', expires:'While supplies last' },
+  { id:8, category:'training', brand:'TrainHeroic', logo:'📋', title:'60 days free sport-specific training', desc:'Access sport-specific training programs built by D1 coaches. 60-day free trial for verified athletes.', cta:'Start Training', ctaUrl:'#', tag:'60 Days Free', tagColor:'#6366f1', expires:'Ongoing' },
+  { id:9, category:'food', brand:'RXBAR', logo:'🍫', title:'Free 12-pack sample box', desc:'Try RXBAR full lineup — 12 bars, 12 flavors. Ship free to your door. Athletes only.', cta:'Claim Box', ctaUrl:'#', tag:'Free', tagColor:'#22c55e', expires:'First 500 athletes' },
+  { id:10, category:'gear', brand:'Oakley', logo:'🕶️', title:'30% off performance eyewear', desc:'Oakley sport sunglasses and goggles. Exclusive 30% discount on full-price items.', cta:'Shop Oakley', ctaUrl:'#', tag:'30% Off', tagColor:'#38bdf8', expires:'Jan 31, 2027' },
+];
+
+let _perksFilter = 'all';
+function filterPerks(cat, btn) {
+  _perksFilter = cat;
+  document.querySelectorAll('#view-perks .chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderPerks(cat);
+}
+function renderPerks(cat) {
+  const grid = document.getElementById('perks-grid');
+  if (!grid) return;
+  const list = cat === 'all' ? PERKS : PERKS.filter(p => p.category === cat);
+  grid.innerHTML = list.map(p => `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;transition:border-color .2s,transform .2s" onmouseenter="this.style.borderColor='var(--border2)';this.style.transform='translateY(-2px)'" onmouseleave="this.style.borderColor='var(--border)';this.style.transform=''">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:48px;height:48px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${p.logo}</div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">${p.brand}</div>
+            <div style="font-size:15px;font-weight:700;color:var(--fg);line-height:1.3;margin-top:2px">${p.title}</div>
+          </div>
+        </div>
+        <div style="background:${p.tagColor}22;border:1px solid ${p.tagColor}44;color:${p.tagColor};font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;flex-shrink:0">${p.tag}</div>
+      </div>
+      <p style="font-size:13px;color:var(--dim);line-height:1.6;margin:0">${p.desc}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto">
+        <span style="font-size:11px;color:var(--muted)">⏳ ${p.expires}</span>
+        <button class="btn btn-primary btn-sm" onclick="claimPerk(${p.id})" style="white-space:nowrap">${p.cta}</button>
+      </div>
+    </div>
+  `).join('');
+}
+function claimPerk(id) {
+  showToast('🎁 Deal unlocked! Check your email for the code.');
+}
+
+function submitPartner() {
+  const brand = document.getElementById('partner-brand').value.trim();
+  const name  = document.getElementById('partner-name').value.trim();
+  const email = document.getElementById('partner-email').value.trim();
+  const cat   = document.getElementById('partner-category').value;
+  const offer = document.getElementById('partner-offer').value.trim();
+  if (!brand || !name || !email || !cat) { showToast('⚠️ Please fill in all required fields.'); return; }
+  if (!email.includes('@')) { showToast('⚠️ Please enter a valid email address.'); return; }
+  // Build mailto with pre-filled subject/body so form data lands at hello@sidelinetrust.com
+  const subject = encodeURIComponent(`Partner Interest: ${brand}`);
+  const body = encodeURIComponent(
+    `Brand: ${brand}\nContact: ${name}\nEmail: ${email}\nCategory: ${cat}\n\nOffer idea:\n${offer || '(not provided)'}\n\nNotes:\n${document.getElementById('partner-notes').value.trim() || '(none)'}\n\n— Submitted via SidelineTrust`
+  );
+  window.location.href = `mailto:hello@sidelinetrust.com?subject=${subject}&body=${body}`;
+  closeModal('partner-modal');
+  showToast('✅ Opening your email app to send…');
 }
 
 // ── FILTERS ─────────────────────────────────────────────────────
@@ -942,21 +1381,22 @@ function renderGrid() {
   empty.classList.add('hidden');
 
   grid.innerHTML = filtered.map(c => `
-    <div class="coach-card" onclick="openProfile(${c.id})">
+    <article class="coach-card" tabindex="0" role="article" aria-label="${c.name}, rated ${c.overallRating.toFixed(1)} out of 5"
+      onclick="openProfile(${c.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProfile(${c.id})}">
       <div class="card-top">
         <div>
           <div class="card-name">${c.name}</div>
           <div class="card-team">${c.team}</div>
         </div>
         <div style="text-align:right;flex-shrink:0">
-          <div class="rating-big" style="color:${ratingColor(c.overallRating)}">${c.overallRating.toFixed(1)}</div>
+          <div class="rating-big" style="color:${ratingColor(c.overallRating)}" aria-label="Rating: ${c.overallRating.toFixed(1)}">${c.overallRating.toFixed(1)}</div>
           <div class="review-count">${c.reviews} reviews</div>
         </div>
       </div>
       <div class="badges">
-        ${c.isVerified ? '<span class="badge verified">✓ Verified</span>' : ''}
+        ${c.isVerified ? '<span class="badge verified" aria-label="Verified coach">✓ Verified</span>' : ''}
         ${c.isClaimed ? '<span class="badge claimed">Claimed</span>' : ''}
-        ${c.scrapedRating ? '<span class="badge scraped">Auto-Scraped</span>' : ''}
+        ${c.scrapedRating ? `<span class="badge scraped" title="Last scraped from ${c.scrapedSource||'public source'} on ${c.lastScraped||'recently'}">Auto-Scraped</span>` : ''}
         <span class="badge">${c.level}</span>
         <span class="badge">${c.sport}</span>
       </div>
@@ -968,10 +1408,17 @@ function renderGrid() {
           </div>`).join('')}
       </div>
       <div class="card-footer">
-        <div style="display:flex;gap:3px">${stars(c.overallRating)}</div>
-        <span style="font-size:12px;color:var(--accent);font-weight:600">View Profile →</span>
+        <div style="display:flex;gap:3px" aria-label="${Math.round(c.overallRating)} out of 5 stars">${stars(c.overallRating)}</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="share-btn" onclick="event.stopPropagation();shareCoach(${c.id})" aria-label="Share ${c.name}'s profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+          <span style="font-size:12px;color:var(--accent);font-weight:600">View →</span>
+        </div>
       </div>
-    </div>
+      ${!c.isClaimed ? `<div class="claim-nudge">Coach here? <button onclick="event.stopPropagation();openModal('claim-modal')" aria-label="Claim ${c.name}'s profile">Claim this profile free →</button></div>` : ''}
+    </article>
   `).join('');
 }
 
@@ -1038,13 +1485,19 @@ function openProfile(id) {
 
 // ── HOME STORIES ─────────────────────────────────────────────────
 function renderHomeStories() {
-  document.getElementById('home-stories').innerHTML = GLOBAL_STORIES.slice(0,3).map(s=>`
+  document.getElementById('home-stories').innerHTML = GLOBAL_STORIES.slice(0,3).map((s,i)=>`
     <div class="story-card">
       <div class="story-header">
         <span class="story-author">${s.author} · ${s.coachName}</span>
         <span class="story-year">${s.year}</span>
       </div>
       <div class="story-body">${s.body}</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="share-btn" onclick="shareStory(${i})" aria-label="Share this story">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share story
+        </button>
+      </div>
     </div>`).join('');
 }
 
@@ -1232,13 +1685,36 @@ function downloadScorecard() {
 }
 function shareX() {
   if (!currentCoach) return;
-  const txt = encodeURIComponent(`Just rated ${currentCoach.name} on SidelineTrust — ${currentCoach.overallRating.toFixed(1)}/5 stars. Rate your coach at sidelinetrust.com #SidelineTrust`);
-  window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank');
+  const txt = encodeURIComponent(`Just rated ${currentCoach.name} on @SidelineTrust — ${currentCoach.overallRating.toFixed(1)}/5 from ${currentCoach.reviews} athletes. Rate your coach → sidelinetrust.com #SidelineTrust #CoachRatings`);
+  window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank', 'noopener');
 }
 function shareFB() {
   if (!currentCoach) return;
-  const txt = encodeURIComponent(`Just rated ${currentCoach.name} on SidelineTrust. Rate your coach at sidelinetrust.com`);
-  window.open(`https://www.facebook.com/sharer/sharer.php?u=https://sidelinetrust.com&quote=${txt}`, '_blank');
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://sidelinetrust.com')}`, '_blank', 'noopener');
+}
+function shareWA() {
+  if (!currentCoach) return;
+  const txt = encodeURIComponent(`Just rated ${currentCoach.name} on SidelineTrust — ${currentCoach.overallRating.toFixed(1)}/5 from ${currentCoach.reviews} athletes. Check it out: sidelinetrust.com`);
+  window.open(`https://wa.me/?text=${txt}`, '_blank', 'noopener');
+}
+function copyShareLink() {
+  if (!currentCoach) return;
+  const txt = `${currentCoach.name} is rated ${currentCoach.overallRating.toFixed(1)}/5 on SidelineTrust. See their full profile: https://sidelinetrust.com/?coach=${currentCoach.id}`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => showToast('Link copied!')).catch(() => fallbackCopyShare('', txt));
+  } else {
+    fallbackCopyShare('', txt);
+  }
+}
+function shareNative() {
+  if (!currentCoach) return;
+  const url = `https://sidelinetrust.com/?coach=${currentCoach.id}`;
+  const text = `I just rated ${currentCoach.name} on SidelineTrust — ${currentCoach.overallRating.toFixed(1)}/5 from ${currentCoach.reviews} athletes.`;
+  if (navigator.share) {
+    navigator.share({ title: `${currentCoach.name} on SidelineTrust`, text, url }).catch(() => copyShareLink());
+  } else {
+    copyShareLink();
+  }
 }
 
 // ── STORY SUBMIT ─────────────────────────────────────────────────
@@ -1330,9 +1806,109 @@ function setBilling(mode) {
 }
 
 // ── MODAL HELPERS ────────────────────────────────────────────────
-function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+let _prevFocus = null;
+function openModal(id) {
+  _prevFocus = document.activeElement;
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  // Focus first focusable element
+  const focusable = el.querySelectorAll('button, input, textarea, select, [tabindex]:not([tabindex="-1"])');
+  if (focusable.length) focusable[0].focus();
+  // Trap focus
+  el._trapFn = function(e) {
+    if (e.key !== 'Tab') return;
+    const all = [...el.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+    if (!all.length) return;
+    const first = all[0], last = all[all.length-1];
+    if (e.shiftKey) { if (document.activeElement === first) { e.preventDefault(); last.focus(); } }
+    else { if (document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  };
+  el.addEventListener('keydown', el._trapFn);
+  el.addEventListener('keydown', function escFn(e) { if(e.key==='Escape'){closeModal(id);el.removeEventListener('keydown',escFn);} });
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  el.classList.add('hidden');
+  document.body.style.overflow = '';
+  if (el._trapFn) { el.removeEventListener('keydown', el._trapFn); el._trapFn = null; }
+  if (_prevFocus) { _prevFocus.focus(); _prevFocus = null; }
+}
 function overlayClose(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+// ── TOAST ────────────────────────────────────────────────────────
+let _toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── SHARE COACH ──────────────────────────────────────────────────
+function shareCoach(id) {
+  const c = COACHES.find(x => x.id === id);
+  if (!c) return;
+  const url = `https://sidelinetrust.com/?coach=${id}`;
+  const text = `Check out ${c.name}'s coach rating on SidelineTrust — ${c.overallRating.toFixed(1)}/5 from ${c.reviews} reviews.`;
+  if (navigator.share) {
+    navigator.share({ title: `${c.name} on SidelineTrust`, text, url }).catch(() => {});
+  } else {
+    // Fallback: copy to clipboard
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${text} ${url}`).then(() => showToast('Link copied to clipboard!')).catch(() => fallbackCopyShare(text, url));
+    } else {
+      fallbackCopyShare(text, url);
+    }
+  }
+}
+function fallbackCopyShare(text, url) {
+  const ta = document.createElement('textarea');
+  ta.value = `${text} ${url}`;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('Link copied!'); } catch(e) { showToast('Share: ' + url); }
+  document.body.removeChild(ta);
+}
+function shareHOF() {
+  const text = 'Meet Miller Bugliari — 66 seasons coaching, still on the sideline. His 5 rules inspired SidelineTrust, the coach rating platform for athletes.';
+  const url = 'https://sidelinetrust.com/#hall-of-fame';
+  if (navigator.share) {
+    navigator.share({ title: 'The Hall of Fame — SidelineTrust', text, url }).catch(() => {});
+  } else {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${text} ${url}`).then(() => showToast('Link copied!')).catch(() => fallbackCopyShare(text, url));
+    } else { fallbackCopyShare(text, url); }
+  }
+}
+function shareStory(idx) {
+  const s = GLOBAL_STORIES[idx];
+  if (!s) return;
+  const text = `"${s.body.slice(0,120)}…" — ${s.author} on SidelineTrust`;
+  const url = 'https://sidelinetrust.com';
+  if (navigator.share) {
+    navigator.share({ title: 'Coach Story on SidelineTrust', text, url }).catch(() => {});
+  } else {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(`${text} ${url}`).then(() => showToast('Story link copied!')).catch(() => fallbackCopyShare(text, url));
+    } else {
+      fallbackCopyShare(text, url);
+    }
+  }
+}
+function shareCoachX(id) {
+  const c = COACHES.find(x=>x.id===id);
+  if(!c) return;
+  const txt = encodeURIComponent(`Check out ${c.name}'s coach rating on @SidelineTrust — ${c.overallRating.toFixed(1)}/5 from ${c.reviews} athletes. sidelinetrust.com #SidelineTrust #CoachRatings`);
+  window.open(`https://twitter.com/intent/tweet?text=${txt}`, '_blank', 'noopener');
+}
+function shareCoachWA(id) {
+  const c = COACHES.find(x=>x.id===id);
+  if(!c) return;
+  const txt = encodeURIComponent(`Check out ${c.name}'s coach rating on SidelineTrust — ${c.overallRating.toFixed(1)}/5 from ${c.reviews} reviews. sidelinetrust.com`);
+  window.open(`https://wa.me/?text=${txt}`, '_blank', 'noopener');
+}
 
 // ── INIT ─────────────────────────────────────────────────────────
 buildFilters();
